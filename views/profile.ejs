@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Espace Membre - Statut & Clé SSH</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="top-bar">
+                <h2>Profil Utilisateur</h2>
+                <a href="/logout" class="btn" style="width: auto; padding: 0.5rem 1rem; background: #dc2626;">Déconnexion</a>
+            </div>
+
+            <p><strong>Nom Complet :</strong> <%= user.full_name %></p>
+            <p><strong>Matricule :</strong> <%= user.matricule %></p>
+            <p><strong>Nom d'utilisateur SSH :</strong> <%= user.username %></p>
+            <p><strong>Statut du Compte :</strong> 
+                <span class="badge badge-<%= user.status %>"><%= user.status === 'approved' ? 'Disponible / Actif' : 'En attente de validation' %></span>
+            </p>
+
+            <hr style="border-color: #1f2937; margin: 1.5rem 0;">
+
+            <% if (user.status === 'approved') { %>
+                <h3 style="color: #10b981;">Votre compte est disponible sur le VPS !</h3>
+                
+                <% if (user.ssh_priv_key) { %>
+                    <p>Téléchargez votre clé SSH privée pour pouvoir vous connecter directement :</p>
+                    <a href="/download-key" class="btn btn-success" style="width: auto; margin-bottom: 1.5rem;">Télécharger votre clé SSH (id_rsa)</a>
+                <% } else { %>
+                    <p style="color: #f59e0b;">L'administrateur a validé votre compte. La clé privée SSH sera disponible immédiatement après l'exécution du script d'application sur le VPS.</p>
+                <% } %>
+
+                <h3>Guide de Connexion SSH</h3>
+                <p>1. Ajustez les permissions de votre clé téléchargée sur Linux/Kali :</p>
+                <div class="cmd-box">chmod 600 id_rsa_<%= user.username %></div>
+
+                <p>2. Connectez-vous au serveur VPS via SSH :</p>
+                <div class="cmd-box">ssh -i id_rsa_<%= user.username %> <%= user.username %>@&lt;IP_DE_VOTRE_VPS&gt;</div>
+
+            <% } else { %>
+                <h3 style="color: #f59e0b;">Compte en attente de validation</h3>
+                <p>Votre demande d'inscription a bien été enregistrée. L'administrateur système doit approuver votre profil et générer vos clés d'accès sur le VPS. Veuillez revenir ultérieurement.</p>
+            <% } %>
+
+            <div class="rules-box">
+                <h3 style="color: #ef4444; margin-bottom: 0.5rem;">Règles d'Utilisation Obligatoires du VPS</h3>
+                <ul>
+                    <li><strong>Interdiction absolue de fermer le port SSH :</strong> Ne modifiez pas la configuration `sshd_config` ni le pare-feu.</li>
+                    <li><strong>Respect des ressources d'autrui :</strong> Ne fermez pas, ne modifiez pas et n'arrêtez pas les conteneurs Docker ou processus d'un autre utilisateur.</li>
+                    <li><strong>Pas de création de comptes non autorisés :</strong> Il est strictement interdit de créer d'autres comptes système sans l'accord préalable du ROOT.</li>
+                    <li><strong>Confidentialité des accès :</strong> Ne vous connectez pas à un compte ne vous appartenant pas sans l'autorisation explicite de son propriétaire.</li>
+                    <li style="color: #fca5a5;"><strong>Sanction :</strong> Le non-respect de l'une de ces règles entraînera la suppression immédiate et définitive de votre compte et de vos données.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

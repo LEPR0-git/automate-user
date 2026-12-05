@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Connexion Membre</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container" style="max-width: 420px;">
+        <div class="card">
+            <h2>Authentification</h2>
+            <p>Accédez à votre espace pour vérifier le statut de votre compte et récupérer votre clé SSH.</p>
+            <% if (locals.error) { %>
+                <div class="alert alert-error"><%= error %></div>
+            <% } %>
+            <form method="POST" action="/login">
+                <div class="form-group">
+                    <label>Nom d'utilisateur</label>
+                    <input type="text" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label>Mot de passe</label>
+                    <input type="password" name="password" required>
+                </div>
+                <button type="submit" class="btn">Se connecter</button>
+            </form>
+            <p style="margin-top: 1.5rem; text-align: center;">
+                Pas encore inscrit ? <a href="/" style="color: #38bdf8; text-decoration: none;">S'inscrire ici</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

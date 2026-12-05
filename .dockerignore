@@ -1,0 +1,6 @@
+.env
+.env.*
+data/
+nginx/certs/
+node_modules/
+.git/

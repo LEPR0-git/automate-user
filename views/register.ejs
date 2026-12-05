@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Demande d'Accès VPS</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container" style="max-width: 500px;">
+        <div class="card">
+            <h2>Inscription Membre VPS</h2>
+            <p>Formulaire d'enregistrement pour obtenir un compte SSH dédié sur le serveur.</p>
+            <div id="alert" class="alert" style="display:none;"></div>
+            <form id="regForm">
+                <div class="form-group">
+                    <label>Matricule</label>
+                    <input type="text" id="matricule" placeholder="Ex: 23U2914" required>
+                </div>
+                <div class="form-group">
+                    <label>Nom Complet</label>
+                    <input type="text" id="full_name" placeholder="Ex: Sofo Didier" required>
+                </div>
+                <div class="form-group">
+                    <label>Nom d'utilisateur (Login SSH)</label>
+                    <input type="text" id="username" placeholder="Ex: sofo" required>
+                </div>
+                <div class="form-group">
+                    <label>Mot de Passe</label>
+                    <input type="password" id="password" required>
+                </div>
+                <button type="submit" class="btn">Soumettre la demande</button>
+            </form>
+            <p style="margin-top: 1.5rem; text-align: center;">
+                Déjà membre ? <a href="/login" style="color: #38bdf8; text-decoration: none;">Se connecter</a>
+            </p>
+        </div>
+    </div>
+    <script>
+        document.getElementById('regForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const alertDiv = document.getElementById('alert');
+            const data = {
+                matricule: document.getElementById('matricule').value,
+                full_name: document.getElementById('full_name').value,
+                username: document.getElementById('username').value,
+                password: document.getElementById('password').value
+            };
+            const res = await fetch('/api/register', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+            const result = await res.json();
+            alertDiv.style.display = 'block';
+            if(res.ok) {
+                alertDiv.className = 'alert alert-success';
+                alertDiv.innerText = result.message;
+                document.getElementById('regForm').reset();
+            } else {
+                alertDiv.className = 'alert alert-error';
+                alertDiv.innerText = result.error;
+            }
+        });
+    </script>
+</body>
+</html>

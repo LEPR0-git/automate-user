@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Administration VPS - Validation & Scripts</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="top-bar">
+                <h2>Panneau d'Administration VPS</h2>
+                <div>
+                    <button class="btn btn-success" style="width: auto; padding: 0.5rem 1rem;" onclick="syncKeys()">Synchroniser Clés DB</button>
+                    <button class="btn" style="width: auto; padding: 0.5rem 1rem; margin-left: 0.5rem;" onclick="downloadBash()">Télécharger Script Bash</button>
+                    <a href="/logout" class="btn" style="width: auto; padding: 0.5rem 1rem; background: #dc2626; margin-left: 0.5rem;">Déconnexion</a>
+                </div>
+            </div>
+
+            <p>Validez les demandes d'accès des nouveaux membres, puis téléchargez le script Bash à exécuter sur le serveur hôte VPS.</p>
+
+            <div id="syncAlert" class="alert" style="display:none;"></div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Matricule</th>
+                        <th>Nom Complet</th>
+                        <th>Login SSH</th>
+                        <th>Statut</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTable"></tbody>
+            </table>
+        </div>
+    </div>
+    <script>
+        async function loadUsers() {
+            const res = await fetch('/api/admin/users');
+            if(res.ok) {
+                const users = await res.json();
+                const tbody = document.getElementById('usersTable');
+                tbody.innerHTML = '';
+                users.forEach(u => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${u.matricule}</td>
+                        <td>${u.full_name}</td>
+                        <td>${u.username}</td>
+                        <td><span class="badge badge-${u.status}">${u.status === 'approved' ? 'Validé' : 'En attente'}</span></td>
+                        <td>
+                            ${u.status === 'pending' ? `<button class="btn btn-success" style="padding: 0.4rem 0.8rem; width: auto;" onclick="approveUser(${u.id})">Valider</button>` : 'Approuvé'}
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+        }
+        async function approveUser(id) {
+            const res = await fetch('/api/admin/approve/' + id, {method: 'POST'});
+            if(res.ok) loadUsers();
+        }
+        async function downloadBash() {
+            const res = await fetch('/api/admin/generate-bash', {method: 'POST'});
+            if(res.ok) {
+                const blob = await res.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = "apply_vps_users.sh";
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            }
+        }
+        async function syncKeys() {
+            const res = await fetch('/api/admin/sync-keys', {method: 'POST'});
+            const data = await res.json();
+            const alertDiv = document.getElementById('syncAlert');
+            alertDiv.style.display = 'block';
+            alertDiv.className = 'alert alert-success';
+            alertDiv.innerText = data.message;
+        }
+        loadUsers();
+    </script>
+</body>
+</html>
